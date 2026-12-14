@@ -991,7 +991,8 @@ jobs:
       - name: Install Flatpak tooling
         run: |
           sudo apt-get update
-          sudo apt-get install -y flatpak flatpak-builder
+          # libarchive-tools: flatpak-builder extracts zip sources with bsdunzip.
+          sudo apt-get install -y flatpak flatpak-builder libarchive-tools
           flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y --noninteractive --or-update flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08
 
