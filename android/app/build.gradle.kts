@@ -26,7 +26,9 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "io.github.m0rf30.opencie"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android 14.2+ requires compileSdk 37; Flutter 3.50
+    // still defaults to 36.
+    compileSdk = 37
     ndkVersion = "28.2.13676358"
 
     compileOptions {
