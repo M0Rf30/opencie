@@ -29,9 +29,8 @@ void main() {
   test('only the FreeTSA default is flagged as non-qualified', () {
     expect(const TsaConfig().isFreeTsa, isTrue);
     expect(
-      TsaConfig(
-        serverUrl: AppConstants.qualifiedTsaProviders['Namirial']!,
-      ).isFreeTsa,
+      TsaConfig(serverUrl: AppConstants.qualifiedTsaProviders['Namirial']!)
+          .isFreeTsa,
       isFalse,
     );
   });

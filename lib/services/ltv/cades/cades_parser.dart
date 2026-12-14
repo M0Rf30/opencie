@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import 'dart:typed_data';
+
 import 'package:pointycastle/asn1.dart';
+
 import '../asn1/der.dart';
 import '../asn1/oids.dart';
 import '../crl/crl_models.dart';
@@ -478,9 +480,8 @@ class CadesSignedData {
       final values = derDecode(set);
       if (values is! ASN1Set) return out;
       for (final token in values.elements ?? const <ASN1Object>[]) {
-        final certs = CadesSignedData.parse(
-          derEncode(token),
-        ).embeddedCertificates;
+        final certs = CadesSignedData.parse(derEncode(token))
+            .embeddedCertificates;
         for (final c in certs) {
           if (!out.any((o) => bytesEqual(o, c))) out.add(c);
         }
@@ -765,9 +766,8 @@ class CadesSignedData {
   /// `[1] IMPLICIT OtherRevocationInfoFormat { id-ri-ocsp-response,
   /// OCSPResponse }` (RFC 5940, ETSI EN 319 122-1 §5.4.2.2).
   bool addSignedDataOcspResponse(Uint8List ocspResponseDer) {
-    final oid = ASN1ObjectIdentifier.fromIdentifierString(
-      _idRiOcspResponse,
-    ).encode();
+    final oid = ASN1ObjectIdentifier.fromIdentifierString(_idRiOcspResponse)
+        .encode();
     final content = Uint8List.fromList([...oid, ...ocspResponseDer]);
     final tlv = BytesBuilder()..addByte(0xA1);
     _encodeLength(tlv, content.length);

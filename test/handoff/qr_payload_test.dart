@@ -111,18 +111,15 @@ void main() {
       },
     );
 
-    test(
-      'returns false when timestamp is older than maxAge + clock skew tolerance',
-      () {
-        // Default maxAge=90s + clockSkew=2min => stale past 210s.
-        final p = _payload(
-          timestamp: DateTime.now().toUtc().subtract(
-            const Duration(seconds: 300),
-          ),
-        );
-        expect(p.isFresh(), isFalse);
-      },
-    );
+    test('returns false when timestamp is older than maxAge + clock skew tolerance', () {
+      // Default maxAge=90s + clockSkew=2min => stale past 210s.
+      final p = _payload(
+        timestamp: DateTime.now().toUtc().subtract(
+          const Duration(seconds: 300),
+        ),
+      );
+      expect(p.isFresh(), isFalse);
+    });
 
     test(
       'a modest future timestamp (receiver clock behind sender) is accepted',

@@ -140,37 +140,34 @@ void main() {
       },
     );
 
-    test(
-      'extractBasicOcspResponse extracts inner BasicOCSPResponse from OCSPResponse',
-      () {
-        // Build a synthetic OCSPResponse with a BasicOCSPResponse inside
-        final basicOcspResponse = ASN1Sequence();
-        basicOcspResponse.add(ASN1Sequence()); // ResponseData (minimal)
-        basicOcspResponse.add(algorithmIdentifier(Oid.sha256WithRSA));
-        basicOcspResponse.add(
-          ASN1BitString(stringValues: List<int>.filled(256, 0)),
-        );
-        final basicOcspResponseDer = derEncode(basicOcspResponse);
+    test('extractBasicOcspResponse extracts inner BasicOCSPResponse from OCSPResponse', () {
+      // Build a synthetic OCSPResponse with a BasicOCSPResponse inside
+      final basicOcspResponse = ASN1Sequence();
+      basicOcspResponse.add(ASN1Sequence()); // ResponseData (minimal)
+      basicOcspResponse.add(algorithmIdentifier(Oid.sha256WithRSA));
+      basicOcspResponse.add(
+        ASN1BitString(stringValues: List<int>.filled(256, 0)),
+      );
+      final basicOcspResponseDer = derEncode(basicOcspResponse);
 
-        // Wrap in OCSPResponse
-        final responseBytes = ASN1Sequence();
-        responseBytes.add(
-          ASN1ObjectIdentifier.fromIdentifierString(Oid.ocspBasic),
-        );
-        responseBytes.add(ASN1OctetString(octets: basicOcspResponseDer));
+      // Wrap in OCSPResponse
+      final responseBytes = ASN1Sequence();
+      responseBytes.add(
+        ASN1ObjectIdentifier.fromIdentifierString(Oid.ocspBasic),
+      );
+      responseBytes.add(ASN1OctetString(octets: basicOcspResponseDer));
 
-        final ocspResponse = ASN1Sequence();
-        ocspResponse.add(ASN1Enumerated(0)); // successful
-        ocspResponse.add(explicit(0, responseBytes));
+      final ocspResponse = ASN1Sequence();
+      ocspResponse.add(ASN1Enumerated(0)); // successful
+      ocspResponse.add(explicit(0, responseBytes));
 
-        final ocspResponseDer = derEncode(ocspResponse);
+      final ocspResponseDer = derEncode(ocspResponse);
 
-        // Extract BasicOCSPResponse
-        final extracted = extractBasicOcspResponse(ocspResponseDer);
-        expect(extracted, isNotNull);
-        expect(extracted, equals(basicOcspResponseDer));
-      },
-    );
+      // Extract BasicOCSPResponse
+      final extracted = extractBasicOcspResponse(ocspResponseDer);
+      expect(extracted, isNotNull);
+      expect(extracted, equals(basicOcspResponseDer));
+    });
 
     test('extractBasicOcspResponse returns null for invalid OCSPResponse', () {
       // Build an invalid OCSPResponse (missing responseBytes)

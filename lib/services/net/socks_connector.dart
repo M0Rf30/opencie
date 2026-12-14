@@ -47,12 +47,11 @@ class SocksProxy {
 }
 
 /// Signature of `HttpClient.connectionFactory`.
-typedef SocksConnectionFactory =
-    Future<ConnectionTask<Socket>> Function(
-      Uri url,
-      String? proxyHost,
-      int? proxyPort,
-    );
+typedef SocksConnectionFactory = Future<ConnectionTask<Socket>> Function(
+  Uri url,
+  String? proxyHost,
+  int? proxyPort,
+);
 
 /// Builds an `HttpClient.connectionFactory` that tunnels every connection
 /// through [proxy].

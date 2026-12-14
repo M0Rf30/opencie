@@ -24,8 +24,8 @@ class OidcSession {
     this.refreshToken,
     this.expiresAt,
     this.userinfoClaims,
-    String? idTokenRaw,
-  }) : _idTokenRaw = idTokenRaw;
+    this._idTokenRaw,
+  });
 
   final String issuer;
   final String clientId;

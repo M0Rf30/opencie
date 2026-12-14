@@ -157,9 +157,8 @@ void main() {
 
       final out = await upgrader.upgrade(bes);
 
-      final attrs = CadesSignedData.parse(
-        out,
-      ).unsignedAttributesForArchiveTimestamp;
+      final attrs = CadesSignedData.parse(out)
+          .unsignedAttributesForArchiveTimestamp;
       expect(attrs.map((e) => e.key).toList(), [
         Oid.revocationValues,
         Oid.signatureTimeStampToken,

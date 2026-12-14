@@ -70,9 +70,8 @@ void main() {
       final ltaPdfStr = String.fromCharCodes(ltaPdf);
 
       // Find /Contents <...>
-      final contentsMatch = RegExp(
-        r'/Contents\s*<([0-9A-Fa-f]+)>',
-      ).firstMatch(ltaPdfStr);
+      final contentsMatch = RegExp(r'/Contents\s*<([0-9A-Fa-f]+)>')
+          .firstMatch(ltaPdfStr);
       expect(contentsMatch, isNotNull);
 
       final contentsHex = contentsMatch!.group(1)!;
@@ -153,9 +152,8 @@ void main() {
 
         // Assert: /SigFlags is set (SignaturesExist | AppendOnly).
         final ltaPdfStr = String.fromCharCodes(ltaPdf);
-        final sigFlagsMatch = RegExp(
-          r'/SigFlags\s+(\d+)',
-        ).firstMatch(ltaPdfStr);
+        final sigFlagsMatch = RegExp(r'/SigFlags\s+(\d+)')
+            .firstMatch(ltaPdfStr);
         expect(sigFlagsMatch, isNotNull);
         expect(int.parse(sigFlagsMatch!.group(1)!) & 3, equals(3));
 

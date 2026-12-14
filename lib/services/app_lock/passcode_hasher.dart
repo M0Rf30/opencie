@@ -61,8 +61,8 @@ class PasscodeHasher {
   const PasscodeHasher({
     this.iterations = defaultIterations,
     this.useIsolate = true,
-    Random? random,
-  }) : _random = random;
+    this._random,
+  });
 
   static const int currentVersion = 1;
   static const int saltLength = 16;

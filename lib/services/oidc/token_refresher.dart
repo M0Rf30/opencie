@@ -30,15 +30,12 @@ class UnauthorizedException implements Exception {
 /// [onRefreshed].
 class TokenRefresher {
   TokenRefresher({
-    required OidcSession session,
-    required OidcDiscovery discovery,
+    required this._session,
+    required this._discovery,
     TokenExchanger? exchanger,
-    Duration expirySkew = const Duration(seconds: 30),
+    this._expirySkew = const Duration(seconds: 30),
     this.onRefreshed,
-  }) : _session = session,
-       _discovery = discovery,
-       _exchanger = exchanger ?? TokenExchanger(),
-       _expirySkew = expirySkew;
+  }) : _exchanger = exchanger ?? TokenExchanger();
 
   final OidcDiscovery _discovery;
   final TokenExchanger _exchanger;

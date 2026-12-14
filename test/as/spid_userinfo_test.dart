@@ -226,9 +226,9 @@ void main() {
       final parts = idToken.split('.');
       expect(parts.length, 3);
 
-      final payload =
-          json.decode(utf8.decode(base64Url.decode(_pad(parts[1]))))
-              as Map<String, dynamic>;
+      final payload = json.decode(
+        utf8.decode(base64Url.decode(_pad(parts[1]))),
+      ) as Map<String, dynamic>;
 
       expect(payload['acr'], acrValue);
       expect(payload['nonce'], 'test-nonce-1234567890123456789012');

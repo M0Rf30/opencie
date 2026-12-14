@@ -43,17 +43,17 @@ void main() {
         );
 
         // Decode header
-        final headerJson =
-            json.decode(utf8.decode(base64Url.decode(_pad(parts[0]))))
-                as Map<String, dynamic>;
+        final headerJson = json.decode(
+          utf8.decode(base64Url.decode(_pad(parts[0]))),
+        ) as Map<String, dynamic>;
         expect(headerJson['alg'], 'RS256');
         expect(headerJson['typ'], 'entity-statement+jwt');
         expect(headerJson['kid'], isNotNull);
 
         // Decode payload
-        final payloadJson =
-            json.decode(utf8.decode(base64Url.decode(_pad(parts[1]))))
-                as Map<String, dynamic>;
+        final payloadJson = json.decode(
+          utf8.decode(base64Url.decode(_pad(parts[1]))),
+        ) as Map<String, dynamic>;
 
         expect(payloadJson['iss'], base.toString());
         expect(payloadJson['sub'], base.toString());
@@ -130,23 +130,20 @@ void main() {
       },
     );
 
-    test(
-      '/federation/trust_mark_status returns active:false for invalid trust mark',
-      () async {
-        final base = idp.baseUrl!;
-        final statusUri = base.replace(
-          path: '/federation/trust_mark_status',
-          queryParameters: {'trust_mark_id': 'bogus', 'sub': 'bogus'},
-        );
+    test('/federation/trust_mark_status returns active:false for invalid trust mark', () async {
+      final base = idp.baseUrl!;
+      final statusUri = base.replace(
+        path: '/federation/trust_mark_status',
+        queryParameters: {'trust_mark_id': 'bogus', 'sub': 'bogus'},
+      );
 
-        final res = await client.get(statusUri);
-        expect(res.statusCode, 200);
-        expect(res.headers['content-type'], 'application/json');
+      final res = await client.get(statusUri);
+      expect(res.statusCode, 200);
+      expect(res.headers['content-type'], 'application/json');
 
-        final body = json.decode(res.body) as Map<String, dynamic>;
-        expect(body['active'], false);
-      },
-    );
+      final body = json.decode(res.body) as Map<String, dynamic>;
+      expect(body['active'], false);
+    });
 
     test('/federation/list returns empty array', () async {
       final base = idp.baseUrl!;

@@ -3,6 +3,7 @@
 
 import 'dart:io' show zlib;
 import 'dart:typed_data';
+
 import 'pdf_models.dart';
 
 /// Reference to an indirect PDF object.

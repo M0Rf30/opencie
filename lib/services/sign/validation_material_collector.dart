@@ -121,9 +121,9 @@ class CollectedValidationMaterial {
 class ValidationMaterialCollector {
   ValidationMaterialCollector({
     required this.revocation,
-    Future<Uint8List?> Function(Uri url)? fetchIssuer,
+    this._fetchIssuer,
     this.maxChainLength = 6,
-  }) : _fetchIssuer = fetchIssuer;
+  });
 
   /// Collector whose issuer (AIA caIssuers) fetches go through [client].
   factory ValidationMaterialCollector.http(http.Client client) {

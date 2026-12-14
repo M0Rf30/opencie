@@ -131,9 +131,8 @@ void main() {
     });
 
     test('no certificates → empty material', () async {
-      final material = await collectorWith(
-        fake(),
-      ).collect(const [], ValidationType.ocspFirst);
+      final material = await collectorWith(fake())
+          .collect(const [], ValidationType.ocspFirst);
 
       expect(material.certificates, isEmpty);
       expect(material.hasRevocationData, isFalse);
@@ -143,9 +142,8 @@ void main() {
   group('ValidationMaterialCollector.collect routing', () {
     test('ocspOnly never touches CRLs, even when OCSP has nothing', () async {
       final r = fake(crl: {'leaf', 'sub'});
-      final m = await collectorWith(
-        r,
-      ).collect([leaf, sub, root], ValidationType.ocspOnly);
+      final m = await collectorWith(r)
+          .collect([leaf, sub, root], ValidationType.ocspOnly);
 
       expect(r.calls, ['ocsp:leaf', 'ocsp:sub']);
       expect(m.crls, isEmpty);
@@ -157,9 +155,8 @@ void main() {
 
     test('crlOnly never touches OCSP', () async {
       final r = fake(ocsp: {'leaf', 'sub'}, crl: {'leaf'});
-      final m = await collectorWith(
-        r,
-      ).collect([leaf, sub, root], ValidationType.crlOnly);
+      final m = await collectorWith(r)
+          .collect([leaf, sub, root], ValidationType.crlOnly);
 
       expect(r.calls, ['crl:leaf', 'crl:sub']);
       expect(m.crls, hasLength(1));
@@ -168,9 +165,8 @@ void main() {
 
     test('ocspFirst falls back to CRL only where OCSP gave nothing', () async {
       final r = fake(ocsp: {'sub'}, crl: {'leaf'});
-      final m = await collectorWith(
-        r,
-      ).collect([leaf, sub, root], ValidationType.ocspFirst);
+      final m = await collectorWith(r)
+          .collect([leaf, sub, root], ValidationType.ocspFirst);
 
       expect(r.calls, ['ocsp:leaf', 'crl:leaf', 'ocsp:sub']);
       expect(m.ocspResponses, hasLength(1));
@@ -181,9 +177,8 @@ void main() {
       'crlFirst falls back to OCSP only where the CRL gave nothing',
       () async {
         final r = fake(ocsp: {'sub'}, crl: {'leaf'});
-        final m = await collectorWith(
-          r,
-        ).collect([leaf, sub, root], ValidationType.crlFirst);
+        final m = await collectorWith(r)
+            .collect([leaf, sub, root], ValidationType.crlFirst);
 
         expect(r.calls, ['crl:leaf', 'crl:sub', 'ocsp:sub']);
         expect(m.crls, hasLength(1));
@@ -193,18 +188,16 @@ void main() {
 
     test('the self-signed root is never queried', () async {
       final r = fake(ocsp: {'leaf', 'sub', 'root'}, crl: {'root'});
-      await collectorWith(
-        r,
-      ).collect([leaf, sub, root], ValidationType.ocspFirst);
+      await collectorWith(r)
+          .collect([leaf, sub, root], ValidationType.ocspFirst);
 
       expect(r.calls.where((c) => c.endsWith(':root')), isEmpty);
     });
 
     test('a lone leaf without a known issuer can only use CRL', () async {
       final r = fake(ocsp: {'leaf'}, crl: {'leaf'});
-      final m = await collectorWith(
-        r,
-      ).collect([leaf], ValidationType.ocspFirst);
+      final m = await collectorWith(r)
+          .collect([leaf], ValidationType.ocspFirst);
 
       // OCSP needs the issuer certificate, so it is not even attempted.
       expect(r.calls, ['crl:leaf']);

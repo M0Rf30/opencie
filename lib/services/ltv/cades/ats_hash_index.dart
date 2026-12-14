@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import 'dart:typed_data';
+
 import 'package:pointycastle/asn1.dart';
+
 import '../asn1/der.dart';
 import '../asn1/oids.dart';
 

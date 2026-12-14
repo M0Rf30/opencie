@@ -46,7 +46,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.0
+          flutter-version: 3.50.3
           channel: stable
           cache: true
 
@@ -80,7 +80,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.0
+          flutter-version: 3.50.3
           channel: stable
           cache: true
 
@@ -158,13 +158,13 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/flutter-sdk
-          key: flutter-sdk-linux-arm64-3.47.0
+          key: flutter-sdk-linux-arm64-3.50.3
 
       - name: Install Flutter (arm64)
         if: steps.cache-flutter-arm64.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          git clone --depth 1 --branch 3.47.0 https://github.com/flutter/flutter.git ~/flutter-sdk
+          git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git ~/flutter-sdk
           ~/flutter-sdk/bin/flutter config --no-analytics
           ~/flutter-sdk/bin/flutter precache --linux
 
@@ -241,7 +241,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.0
+          flutter-version: 3.50.3
           channel: stable
           cache: true
 
@@ -405,7 +405,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.0
+          flutter-version: 3.50.3
           channel: stable
           cache: true
 
@@ -579,7 +579,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.0
+          flutter-version: 3.50.3
           channel: stable
           cache: true
 
@@ -991,7 +991,8 @@ jobs:
       - name: Install Flatpak tooling
         run: |
           sudo apt-get update
-          sudo apt-get install -y flatpak flatpak-builder
+          # libarchive-tools: flatpak-builder extracts zip sources with bsdunzip.
+          sudo apt-get install -y flatpak flatpak-builder libarchive-tools
           flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y --noninteractive --or-update flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08
 
@@ -1028,7 +1029,7 @@ jobs:
       # so the scan sees only the source tree, not the release binaries.
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.0
+          flutter-version: 3.50.3
           channel: stable
           cache: true
 
