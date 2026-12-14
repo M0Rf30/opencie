@@ -1130,3 +1130,15 @@ jobs:
             --title "${TAG}" \
             --generate-notes \
             release/*
+
+      # Publishes the new bundles to the Flatpak repository right away. Without
+      # the token the repository's own 30-minute check picks the release up.
+      - name: Trigger Flatpak repository rebuild
+        env:
+          GH_TOKEN: ${{ secrets.FLATPAK_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::FLATPAK_DISPATCH_TOKEN not set: M0Rf30/flatpak picks the release up on its next scheduled check"
+            exit 0
+          fi
+          gh api repos/M0Rf30/flatpak/dispatches -f event_type=app-released
