@@ -90,14 +90,14 @@ modules:
     sources:
       - type: archive
         only-arches: [x86_64]
-        url: https://github.com/M0Rf30/opencie/releases/download/v0.5.5/opencie-v0.5.5-linux-x86_64.tar.gz
-        sha256: 50d29afb07132500a38b6ba30d68065433b4499aabc94d0557a5ef1c1a6a4311
+        url: https://github.com/M0Rf30/opencie/releases/download/v0.5.6/opencie-v0.5.6-linux-x86_64.tar.gz
+        sha256: 8388496e10c103ee0916892af9a71797cf67976200c03f5ec1cd4b529901c2f6
         dest: bundle
         strip-components: 0
       - type: archive
         only-arches: [aarch64]
-        url: https://github.com/M0Rf30/opencie/releases/download/v0.5.5/opencie-v0.5.5-linux-aarch64.tar.gz
-        sha256: cf9938542c76dc994807c87267492fdf7e253f09fe097fb7dad7ce1ab5fd8770
+        url: https://github.com/M0Rf30/opencie/releases/download/v0.5.6/opencie-v0.5.6-linux-aarch64.tar.gz
+        sha256: 72a0a6512bc4f885baebbc4281bd8350918d40c27feb03ed954ba2a8a887db5d
         dest: bundle
         strip-components: 0
       - type: file
