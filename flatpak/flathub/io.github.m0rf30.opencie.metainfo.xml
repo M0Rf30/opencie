@@ -66,6 +66,15 @@ SPDX-License-Identifier: CC0-1.0
   </screenshots>
 
   <releases>
+    <release version="0.5.6" date="2026-12-14">
+      <description>
+        <p>Bug fixes and updates.</p>
+        <ul>
+          <li>Updated libopencie-pkcs11 to 1.4.1, which can enroll older Gemalto CIE cards again.</li>
+          <li>Updated to Flutter 3.50.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.5.5" date="2026-11-09">
       <description>
         <p>Security update.</p>
