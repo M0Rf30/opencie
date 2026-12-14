@@ -94,14 +94,14 @@ Hardware: Android needs NFC. Desktop needs a PC/SC reader; on Linux run `sudo sy
 - `lib/providers/settings_provider.dart`, `lib/services/secure_store.dart`: persistence.
 - `lib/services/sign/sign_backend.dart`, `lib/services/cie_error.dart`, `lib/core/constants/app_constants.dart`.
 - `pubspec.yaml` (`version: X.Y.Z+N`), `analysis_options.yaml`, `l10n.yaml`, `dart_test.yaml`.
-- `.github/workflows/main.yml`: pins `OPENCIE_PKCS11_VERSION` (single source for every platform) and Flutter `3.47.0`, which appears in several places.
+- `.github/workflows/main.yml`: pins `OPENCIE_PKCS11_VERSION` (single source for every platform) and Flutter `3.50.3`, which appears in several places.
 - `.github/workflows/dependabot-automerge.yml`: arms auto-merge (rebase) on Dependabot PRs; they merge once the CI checks required by the `main` ruleset pass.
 - `linux/CMakeLists.txt`, `windows/CMakeLists.txt` (MSVC `/W4 /WX`), `android/app/build.gradle.kts` (minSdk 24, NDK pin, signing via gitignored `android/key.properties`).
 - `flatpak/*.metainfo.xml` and `flatpak/flathub/*.metainfo.xml`: **both** need identical `<release>` entries.
 
 ## Runtime/Tooling Preferences
 
-- Dart `^3.11.1`, Flutter stable (CI pins 3.47.0). `.fvmrc` floats on `stable`; `fvm flutter …` works too.
+- Dart `^3.14.0`, Flutter stable (CI pins 3.50.3). `.fvmrc` floats on `stable`; `fvm flutter …` works too.
 - `pubspec.lock` and all `*.so` files are gitignored, so the native lib is never committed. The exception is the tracked `libc++_shared.so`.
 - Shell scripts run on macOS CI and must stay **bash 3.2 compatible** (no `mapfile`, no `declare -A`, no `${var,,}`).
 - macOS builds are ad-hoc signed and not notarized, on purpose. The Windows installer is unsigned. Both read their version from pubspec.

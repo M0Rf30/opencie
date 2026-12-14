@@ -38,9 +38,8 @@ void main() {
         );
         return _discoveryResponse(_doc());
       });
-      final disc = await OidcDiscoveryClient(
-        httpClient: client,
-      ).fetch(Uri.parse('https://idp.example'));
+      final disc = await OidcDiscoveryClient(httpClient: client)
+          .fetch(Uri.parse('https://idp.example'));
 
       expect(disc.issuer, 'https://idp.example');
       expect(
@@ -57,9 +56,8 @@ void main() {
             _discoveryResponse(_doc(issuer: 'https://attacker.example')),
       );
       await expectLater(
-        OidcDiscoveryClient(
-          httpClient: client,
-        ).fetch(Uri.parse('https://idp.example')),
+        OidcDiscoveryClient(httpClient: client)
+            .fetch(Uri.parse('https://idp.example')),
         throwsA(
           isA<OidcDiscoveryException>()
               .having(
@@ -83,9 +81,8 @@ void main() {
         return _discoveryResponse(_doc(issuer: 'http://idp.example'));
       });
       await expectLater(
-        OidcDiscoveryClient(
-          httpClient: client,
-        ).fetch(Uri.parse('http://idp.example')),
+        OidcDiscoveryClient(httpClient: client)
+            .fetch(Uri.parse('http://idp.example')),
         throwsA(isA<OidcDiscoveryException>()),
       );
       expect(calls, 0);
@@ -102,9 +99,8 @@ void main() {
           ),
         ),
       );
-      final disc = await OidcDiscoveryClient(
-        httpClient: client,
-      ).fetch(Uri.parse('http://localhost:8080'));
+      final disc = await OidcDiscoveryClient(httpClient: client)
+          .fetch(Uri.parse('http://localhost:8080'));
       expect(disc.issuer, 'http://localhost:8080');
     });
 
@@ -115,9 +111,8 @@ void main() {
         return _discoveryResponse(_doc(issuer: 'http://localhost.evil.com'));
       });
       await expectLater(
-        OidcDiscoveryClient(
-          httpClient: client,
-        ).fetch(Uri.parse('http://localhost.evil.com')),
+        OidcDiscoveryClient(httpClient: client)
+            .fetch(Uri.parse('http://localhost.evil.com')),
         throwsA(isA<OidcDiscoveryException>()),
       );
       expect(calls, 0);
@@ -131,9 +126,8 @@ void main() {
         (request) async =>
             _discoveryResponse(_doc(jwksUri: 'https://attacker.example/jwks')),
       );
-      final disc = await OidcDiscoveryClient(
-        httpClient: client,
-      ).fetch(Uri.parse('https://idp.example'));
+      final disc = await OidcDiscoveryClient(httpClient: client)
+          .fetch(Uri.parse('https://idp.example'));
       expect(disc.jwksUri, Uri.parse('https://attacker.example/jwks'));
     });
 
@@ -142,9 +136,8 @@ void main() {
         (request) async =>
             _discoveryResponse(_doc(jwksUri: 'https://idp.example:8443/jwks')),
       );
-      final disc = await OidcDiscoveryClient(
-        httpClient: client,
-      ).fetch(Uri.parse('https://idp.example'));
+      final disc = await OidcDiscoveryClient(httpClient: client)
+          .fetch(Uri.parse('https://idp.example'));
       expect(disc.jwksUri, Uri.parse('https://idp.example:8443/jwks'));
     });
 
@@ -154,9 +147,8 @@ void main() {
             _discoveryResponse(_doc(jwksUri: 'http://idp.example/jwks')),
       );
       await expectLater(
-        OidcDiscoveryClient(
-          httpClient: client,
-        ).fetch(Uri.parse('https://idp.example')),
+        OidcDiscoveryClient(httpClient: client)
+            .fetch(Uri.parse('https://idp.example')),
         throwsA(
           isA<OidcDiscoveryException>().having(
             (e) => e.message,
@@ -174,9 +166,8 @@ void main() {
           _doc(authorizationEndpoint: 'https://login.example/authorize'),
         ),
       );
-      final disc = await OidcDiscoveryClient(
-        httpClient: client,
-      ).fetch(Uri.parse('https://idp.example'));
+      final disc = await OidcDiscoveryClient(httpClient: client)
+          .fetch(Uri.parse('https://idp.example'));
       expect(
         disc.authorizationEndpoint,
         Uri.parse('https://login.example/authorize'),
@@ -191,9 +182,8 @@ void main() {
             _doc(tokenEndpoint: 'https://token.example/token'),
           ),
         );
-        final disc = await OidcDiscoveryClient(
-          httpClient: client,
-        ).fetch(Uri.parse('https://idp.example'));
+        final disc = await OidcDiscoveryClient(httpClient: client)
+            .fetch(Uri.parse('https://idp.example'));
         expect(disc.tokenEndpoint, Uri.parse('https://token.example/token'));
       },
     );
@@ -205,9 +195,8 @@ void main() {
         ),
       );
       await expectLater(
-        OidcDiscoveryClient(
-          httpClient: client,
-        ).fetch(Uri.parse('https://idp.example')),
+        OidcDiscoveryClient(httpClient: client)
+            .fetch(Uri.parse('https://idp.example')),
         throwsA(
           isA<OidcDiscoveryException>().having(
             (e) => e.message,

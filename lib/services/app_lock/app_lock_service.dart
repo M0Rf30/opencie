@@ -107,10 +107,9 @@ Duration appLockDelayForFailures(int failures) {
 class AppLockService {
   AppLockService({
     AppLockStorage? storage,
-    PasscodeHasher hasher = const PasscodeHasher(),
+    this._hasher = const PasscodeHasher(),
     DateTime Function()? clock,
   }) : _storage = storage ?? const SecureAppLockStorage(),
-       _hasher = hasher,
        _clock = clock ?? DateTime.now;
 
   static const recordKey = 'opencie_app_lock_secret';

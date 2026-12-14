@@ -7,7 +7,7 @@ import 'dart:io';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -434,9 +434,8 @@ class _SignPageState extends ConsumerState<SignPage> {
         // Export before any `mounted` bail-out: once the staged copy is
         // cleaned up this is the only copy of the signed file.
         if (exportPath != null) {
-          await File(
-            exportPath,
-          ).writeAsBytes(await File(outputPath).readAsBytes(), flush: true);
+          await File(exportPath)
+              .writeAsBytes(await File(outputPath).readAsBytes(), flush: true);
         }
         successPath = exportPath ?? outputPath;
         if (!mounted) return;

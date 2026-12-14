@@ -10,13 +10,15 @@ publish_to: 'none'
 version: 0.5.5+19
 
 environment:
-  sdk: ^3.11.1
+  sdk: ^3.14.0
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
 
   # State management
   flutter_riverpod: ^3.0.0
@@ -44,7 +46,7 @@ dependencies:
   intl: ^0.20.2
 
   # PDF rendering
-  pdfrx: ^2.2.24
+  pdfrx: ^3.7.0
 
   # Utilities
   url_launcher: ^6.3.1

@@ -408,9 +408,9 @@ class LtvSignatureUpgrader implements SignatureUpgrader {
     // A signature that already carries archive time-stamps is being renewed:
     // its existing unsigned attributes are covered by those stamps and must
     // stay byte-identical, so neither B-T nor LT touches it again.
-    final renewal = CadesSignedData.parse(
-      original,
-    ).archiveTimeStampTokens.isNotEmpty;
+    final renewal = CadesSignedData.parse(original)
+        .archiveTimeStampTokens
+        .isNotEmpty;
 
     var current = original;
     var signerEmbedded = false;
@@ -428,9 +428,8 @@ class LtvSignatureUpgrader implements SignatureUpgrader {
       // LT: certificate-values / revocation-values for the signer AND the
       // TSA that issued the signature-time-stamp (whose certificates live
       // inside the token, not in SignedData.certificates).
-      final tsaCerts = CadesSignedData.parse(
-        current,
-      ).signatureTimeStampCertificates;
+      final tsaCerts = CadesSignedData.parse(current)
+          .signatureTimeStampCertificates;
       final tsa = await _collectTsaChain(collector, tsaCerts, validationType);
       timestampProblem = tsa.problem;
       final merged = (signerMaterial ?? const CollectedValidationMaterial())

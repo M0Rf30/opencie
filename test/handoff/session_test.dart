@@ -149,139 +149,126 @@ void main() {
       },
     );
 
-    test(
-      'phone rejects a document whose received bytes do not hash-match the descriptor',
-      () async {
-        final (sessionA, sessionB) = await _pairedCryptoSessions();
-        final (transportA, transportB) = FakeHandoffTransport.pair();
-        final phone = PhoneHandoffSession.forTesting(
-          transport: transportB,
-          cryptoSession: sessionB,
-        );
-        addTearDown(phone.dispose);
+    test('phone rejects a document whose received bytes do not hash-match the descriptor', () async {
+      final (sessionA, sessionB) = await _pairedCryptoSessions();
+      final (transportA, transportB) = FakeHandoffTransport.pair();
+      final phone = PhoneHandoffSession.forTesting(
+        transport: transportB,
+        cryptoSession: sessionB,
+      );
+      addTearDown(phone.dispose);
 
-        final claimedBytes = Uint8List.fromList(
-          List.filled(32, 0x41),
-        ); // 'A'*32
-        final descriptor = await HandoffDescriptorBuilder.fromBytes(
-          bytes: claimedBytes,
-          fileName: 'x.txt',
-        );
-        await transportA.send(
-          await sealMessage(sessionA, descriptor.toMessage()),
-        );
+      final claimedBytes = Uint8List.fromList(List.filled(32, 0x41)); // 'A'*32
+      final descriptor = await HandoffDescriptorBuilder.fromBytes(
+        bytes: claimedBytes,
+        fileName: 'x.txt',
+      );
+      await transportA.send(
+        await sealMessage(sessionA, descriptor.toMessage()),
+      );
 
-        // Same declared length, different content -> sha256 mismatch.
-        final tamperedBytes = Uint8List.fromList(
-          List.filled(32, 0x42),
-        ); // 'B'*32
-        expect(tamperedBytes.length, equals(claimedBytes.length));
-        final chunk = DocumentChunkPayload(seq: 0, data: tamperedBytes);
-        await transportA.send(await sealMessage(sessionA, chunk.toMessage()));
+      // Same declared length, different content -> sha256 mismatch.
+      final tamperedBytes = Uint8List.fromList(List.filled(32, 0x42)); // 'B'*32
+      expect(tamperedBytes.length, equals(claimedBytes.length));
+      final chunk = DocumentChunkPayload(seq: 0, data: tamperedBytes);
+      await transportA.send(await sealMessage(sessionA, chunk.toMessage()));
 
-        final state = await phone.states
-            .firstWhere((s) => s == PhoneHandoffState.error)
-            .timeout(const Duration(seconds: 5));
-        expect(state, PhoneHandoffState.error);
-        expect(phone.errorMessage, contains('sha256 mismatch'));
-        // Never signs a document it can't verify the integrity of.
-        expect(phone.documentBytes, isNull);
-      },
-    );
+      final state = await phone.states
+          .firstWhere((s) => s == PhoneHandoffState.error)
+          .timeout(const Duration(seconds: 5));
+      expect(state, PhoneHandoffState.error);
+      expect(phone.errorMessage, contains('sha256 mismatch'));
+      // Never signs a document it can't verify the integrity of.
+      expect(phone.documentBytes, isNull);
+    });
 
-    test(
-      'desktop rejects signed_start/signed_chunk sha mismatch and never writes a file',
-      () async {
-        final (sessionA, sessionB) = await _pairedCryptoSessions();
-        final (transportA, transportB) = FakeHandoffTransport.pair();
+    test('desktop rejects signed_start/signed_chunk sha mismatch and never writes a file', () async {
+      final (sessionA, sessionB) = await _pairedCryptoSessions();
+      final (transportA, transportB) = FakeHandoffTransport.pair();
 
-        final srcBytes = Uint8List.fromList(utf8.encode('small source doc'));
-        final srcPath = _tempPath('src2.txt');
-        await File(srcPath).writeAsBytes(srcBytes);
-        addTearDown(() async {
-          try {
-            await File(srcPath).delete();
-          } catch (_) {}
-        });
+      final srcBytes = Uint8List.fromList(utf8.encode('small source doc'));
+      final srcPath = _tempPath('src2.txt');
+      await File(srcPath).writeAsBytes(srcBytes);
+      addTearDown(() async {
+        try {
+          await File(srcPath).delete();
+        } catch (_) {}
+      });
 
-        final desktop = DesktopHandoffSession.forTesting(
-          filePath: srcPath,
-          transport: transportA,
-          cryptoSession: sessionA,
-          verify: _alwaysValidVerify,
-        );
-        addTearDown(desktop.dispose);
+      final desktop = DesktopHandoffSession.forTesting(
+        filePath: srcPath,
+        transport: transportA,
+        cryptoSession: sessionA,
+        verify: _alwaysValidVerify,
+      );
+      addTearDown(desktop.dispose);
 
-        // No real phone: drive the desktop through the document send, then
-        // straight to `signing` with a raw pin_ok frame. sendDocument()
-        // already resolves with state == awaitingPin (set synchronously
-        // before it returns), so assert that directly rather than
-        // re-listening for a transition that already happened.
-        await desktop.sendDocument();
-        expect(desktop.state, DesktopHandoffState.awaitingPin);
-        await transportB.send(
-          await sealMessage(sessionB, PinOkPayload().toMessage()),
-        );
-        await desktop.states
-            .firstWhere((s) => s == DesktopHandoffState.signing)
-            .timeout(const Duration(seconds: 5));
+      // No real phone: drive the desktop through the document send, then
+      // straight to `signing` with a raw pin_ok frame. sendDocument()
+      // already resolves with state == awaitingPin (set synchronously
+      // before it returns), so assert that directly rather than
+      // re-listening for a transition that already happened.
+      await desktop.sendDocument();
+      expect(desktop.state, DesktopHandoffState.awaitingPin);
+      await transportB.send(
+        await sealMessage(sessionB, PinOkPayload().toMessage()),
+      );
+      await desktop.states
+          .firstWhere((s) => s == DesktopHandoffState.signing)
+          .timeout(const Duration(seconds: 5));
 
-        final claimedSigned = Uint8List.fromList(
-          utf8.encode('claims-to-be-this'),
-        );
-        final start = SignedStartPayload(
-          byteSize: claimedSigned.length,
-          sha256Hex: List.filled(64, '0').join(), // wrong hash on purpose
-          format: 'cades-bes',
-        );
-        await transportB.send(await sealMessage(sessionB, start.toMessage()));
-        final chunk = SignedChunkPayload(seq: 0, data: claimedSigned);
-        await transportB.send(await sealMessage(sessionB, chunk.toMessage()));
+      final claimedSigned = Uint8List.fromList(
+        utf8.encode('claims-to-be-this'),
+      );
+      final start = SignedStartPayload(
+        byteSize: claimedSigned.length,
+        sha256Hex: List.filled(64, '0').join(), // wrong hash on purpose
+        format: 'cades-bes',
+      );
+      await transportB.send(await sealMessage(sessionB, start.toMessage()));
+      final chunk = SignedChunkPayload(seq: 0, data: claimedSigned);
+      await transportB.send(await sealMessage(sessionB, chunk.toMessage()));
 
-        final state = await desktop.states
-            .firstWhere((s) => s == DesktopHandoffState.error)
-            .timeout(const Duration(seconds: 5));
-        expect(state, DesktopHandoffState.error);
-        expect(desktop.errorMessage, contains('sha256 mismatch'));
-        expect(desktop.signedFilePath, isNull);
-      },
-    );
+      final state = await desktop.states
+          .firstWhere((s) => s == DesktopHandoffState.error)
+          .timeout(const Duration(seconds: 5));
+      expect(state, DesktopHandoffState.error);
+      expect(desktop.errorMessage, contains('sha256 mismatch'));
+      expect(desktop.signedFilePath, isNull);
+    });
 
-    test(
-      'desktop rejects pin_ok received before the document has finished sending',
-      () async {
-        final (sessionA, sessionB) = await _pairedCryptoSessions();
-        final (transportA, transportB) = FakeHandoffTransport.pair();
+    test('desktop rejects pin_ok received before the document has finished sending', () async {
+      final (sessionA, sessionB) = await _pairedCryptoSessions();
+      final (transportA, transportB) = FakeHandoffTransport.pair();
 
-        final srcPath = _tempPath('src3.txt');
-        await File(srcPath).writeAsBytes(utf8.encode('doc'));
-        addTearDown(() async {
-          try {
-            await File(srcPath).delete();
-          } catch (_) {}
-        });
+      final srcPath = _tempPath('src3.txt');
+      await File(srcPath).writeAsBytes(utf8.encode('doc'));
+      addTearDown(() async {
+        try {
+          await File(srcPath).delete();
+        } catch (_) {}
+      });
 
-        final desktop = DesktopHandoffSession.forTesting(
-          filePath: srcPath,
-          transport: transportA,
-          cryptoSession: sessionA,
-        );
-        addTearDown(desktop.dispose);
+      final desktop = DesktopHandoffSession.forTesting(
+        filePath: srcPath,
+        transport: transportA,
+        cryptoSession: sessionA,
+      );
+      addTearDown(desktop.dispose);
 
-        // Desktop is still awaitingSasConfirm — sendDocument() was never
-        // called. A pin_ok this early is a protocol violation.
-        expect(desktop.state, DesktopHandoffState.awaitingSasConfirm);
-        await transportB.send(
-          await sealMessage(sessionB, PinOkPayload().toMessage()),
-        );
+      // Desktop is still awaitingSasConfirm — sendDocument() was never
+      // called. A pin_ok this early is a protocol violation.
+      expect(desktop.state, DesktopHandoffState.awaitingSasConfirm);
+      await transportB.send(
+        await sealMessage(sessionB, PinOkPayload().toMessage()),
+      );
 
-        final state = await desktop.states
-            .firstWhere((s) => s == DesktopHandoffState.error)
-            .timeout(const Duration(seconds: 5));
-        expect(state, DesktopHandoffState.error);
-        expect(desktop.errorMessage, contains('pin_ok'));
-      },
-    );
+      final state = await desktop.states
+          .firstWhere((s) => s == DesktopHandoffState.error)
+          .timeout(const Duration(seconds: 5));
+      expect(state, DesktopHandoffState.error);
+      expect(desktop.errorMessage, contains('pin_ok'));
+    });
 
     test(
       'phone rejects a document_chunk received before any descriptor',
@@ -362,43 +349,40 @@ void main() {
       },
     );
 
-    test(
-      'desktop refuses to start a transfer for a file exceeding the hard size cap, '
-      'and the phone never observes anything',
-      () async {
-        final (sessionA, sessionB) = await _pairedCryptoSessions();
-        final (transportA, transportB) = FakeHandoffTransport.pair();
+    test('desktop refuses to start a transfer for a file exceeding the hard size cap, '
+        'and the phone never observes anything', () async {
+      final (sessionA, sessionB) = await _pairedCryptoSessions();
+      final (transportA, transportB) = FakeHandoffTransport.pair();
 
-        final oversizePath = _tempPath('oversize.bin');
-        final oversized = Uint8List(HandoffLimits.maxDocumentBytes + 1);
-        await File(oversizePath).writeAsBytes(oversized);
-        addTearDown(() async {
-          try {
-            await File(oversizePath).delete();
-          } catch (_) {}
-        });
+      final oversizePath = _tempPath('oversize.bin');
+      final oversized = Uint8List(HandoffLimits.maxDocumentBytes + 1);
+      await File(oversizePath).writeAsBytes(oversized);
+      addTearDown(() async {
+        try {
+          await File(oversizePath).delete();
+        } catch (_) {}
+      });
 
-        final desktop = DesktopHandoffSession.forTesting(
-          filePath: oversizePath,
-          transport: transportA,
-          cryptoSession: sessionA,
-        );
-        final phone = PhoneHandoffSession.forTesting(
-          transport: transportB,
-          cryptoSession: sessionB,
-        );
-        addTearDown(desktop.dispose);
-        addTearDown(phone.dispose);
+      final desktop = DesktopHandoffSession.forTesting(
+        filePath: oversizePath,
+        transport: transportA,
+        cryptoSession: sessionA,
+      );
+      final phone = PhoneHandoffSession.forTesting(
+        transport: transportB,
+        cryptoSession: sessionB,
+      );
+      addTearDown(desktop.dispose);
+      addTearDown(phone.dispose);
 
-        await expectLater(desktop.sendDocument(), throwsA(isA<StateError>()));
-        expect(desktop.state, DesktopHandoffState.error);
-        expect(desktop.errorMessage, contains('handoff limit'));
+      await expectLater(desktop.sendDocument(), throwsA(isA<StateError>()));
+      expect(desktop.state, DesktopHandoffState.error);
+      expect(desktop.errorMessage, contains('handoff limit'));
 
-        // Give any (unwanted) message a chance to arrive before asserting
-        // the phone never left its initial post-pairing state.
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-        expect(phone.state, PhoneHandoffState.awaitingSasConfirm);
-      },
-    );
+      // Give any (unwanted) message a chance to arrive before asserting
+      // the phone never left its initial post-pairing state.
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(phone.state, PhoneHandoffState.awaitingSasConfirm);
+    });
   });
 }

@@ -5,7 +5,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' show min, max;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -2205,9 +2205,8 @@ class _EnrolmentWizardState extends ConsumerState<_EnrolmentWizard>
                     child: IconButton(
                       icon: const Icon(Icons.arrow_back_rounded),
                       onPressed: _goBack,
-                      tooltip: MaterialLocalizations.of(
-                        context,
-                      ).backButtonTooltip,
+                      tooltip: MaterialLocalizations.of(context)
+                          .backButtonTooltip,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(
                         minWidth: 36,

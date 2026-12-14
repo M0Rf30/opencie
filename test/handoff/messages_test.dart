@@ -135,16 +135,10 @@ void main() {
       expect(() => HandoffMessage.decode(bad), throwsA(isA<FormatException>()));
     });
 
-    test(
-      'decode rejects the old v1 protocol version cleanly (single-version protocol)',
-      () {
-        final bad = _rawJson({'t': 'abort', 'v': 1, 'd': <String, Object?>{}});
-        expect(
-          () => HandoffMessage.decode(bad),
-          throwsA(isA<FormatException>()),
-        );
-      },
-    );
+    test('decode rejects the old v1 protocol version cleanly (single-version protocol)', () {
+      final bad = _rawJson({'t': 'abort', 'v': 1, 'd': <String, Object?>{}});
+      expect(() => HandoffMessage.decode(bad), throwsA(isA<FormatException>()));
+    });
 
     test('decode throws FormatException when "d" is not an object', () {
       final bad = _rawJson({

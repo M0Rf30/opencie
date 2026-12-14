@@ -421,9 +421,9 @@ void main() {
       // /ByteRange covers; stamp #1 ends at its own revision, stamp #2
       // covers the whole file (so it protects the DSS).
       final text = String.fromCharCodes(bytes);
-      final ranges = RegExp(
-        r'/ByteRange \[0 (\d+) (\d+) (\d+)\]',
-      ).allMatches(text).toList();
+      final ranges = RegExp(r'/ByteRange \[0 (\d+) (\d+) (\d+)\]')
+          .allMatches(text)
+          .toList();
       expect(ranges, hasLength(2));
       expect(imprints, hasLength(2));
       for (var i = 0; i < 2; i++) {
@@ -793,9 +793,9 @@ void main() {
       expect(upgraded.getUnsignedAttribute(Oid.archiveTimeStampV3), isNotNull);
 
       // certificate-values holds the TSA certificate and its issuer.
-      final certValues =
-          derDecode(upgraded.getUnsignedAttribute(Oid.certificateValues)!)
-              as ASN1Set;
+      final certValues = derDecode(
+        upgraded.getUnsignedAttribute(Oid.certificateValues)!,
+      ) as ASN1Set;
       final certs = (certValues.elements!.single as ASN1Sequence).elements!
           .map(derEncode)
           .toList();

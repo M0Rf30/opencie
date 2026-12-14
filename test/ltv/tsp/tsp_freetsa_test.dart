@@ -35,9 +35,7 @@ void main() {
         expect(resp.genTime, isNotNull);
         expect(resp.timeStampToken, isNotNull);
       },
-      skip: _enabled
-          ? false
-          : 'requires network — set OPENCIE_NETWORK_TESTS=1 and run with --tags network',
+      skip: _enabled ? false : 'requires network — set OPENCIE_NETWORK_TESTS=1 and run with --tags network',
       tags: ['network'],
     );
   });

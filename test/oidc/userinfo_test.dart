@@ -21,9 +21,8 @@ void main() {
         );
       });
 
-      final claims = await UserInfoClient(
-        httpClient: client,
-      ).fetch(endpoint, 'access-token');
+      final claims = await UserInfoClient(httpClient: client)
+          .fetch(endpoint, 'access-token');
 
       expect(claims['sub'], 'user-1');
       expect(claims['email'], 'user@example.com');
@@ -77,9 +76,8 @@ void main() {
           );
         });
 
-        final claims = await UserInfoClient(
-          httpClient: client,
-        ).fetch(endpoint, 'access-token', expectedSubject: 'user-1');
+        final claims = await UserInfoClient(httpClient: client)
+            .fetch(endpoint, 'access-token', expectedSubject: 'user-1');
 
         expect(claims['sub'], 'user-1');
       },
@@ -98,9 +96,8 @@ void main() {
         });
 
         await expectLater(
-          UserInfoClient(
-            httpClient: client,
-          ).fetch(endpoint, 'access-token', expectedSubject: 'user-1'),
+          UserInfoClient(httpClient: client)
+              .fetch(endpoint, 'access-token', expectedSubject: 'user-1'),
           throwsA(isA<UserInfoException>()),
         );
       },

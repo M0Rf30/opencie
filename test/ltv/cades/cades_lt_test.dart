@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import 'dart:typed_data';
+
 import 'package:pointycastle/asn1.dart';
 import 'package:test/test.dart';
 
@@ -177,37 +178,34 @@ Uint8List buildSyntheticOcspResponse() {
 
 void main() {
   group('CadesLtUpgrader', () {
-    test(
-      'upgrade adds cert-values + rev-values to a synthetic BES with no unsigned attrs',
-      () {
-        final originalDer = buildSyntheticCadesBes();
-        final upgrader = CadesLtUpgrader();
+    test('upgrade adds cert-values + rev-values to a synthetic BES with no unsigned attrs', () {
+      final originalDer = buildSyntheticCadesBes();
+      final upgrader = CadesLtUpgrader();
 
-        // Build validation material
-        final dummyCert = ASN1Sequence();
-        dummyCert.add(ASN1Integer(BigInt.from(1)));
-        final dummyCertDer = derEncode(dummyCert);
+      // Build validation material
+      final dummyCert = ASN1Sequence();
+      dummyCert.add(ASN1Integer(BigInt.from(1)));
+      final dummyCertDer = derEncode(dummyCert);
 
-        final dummyCrl = buildSyntheticCrl();
-        final crlData = CrlData(
-          rawCrl: dummyCrl,
-          issuerDn: Uint8List(0),
-          thisUpdate: DateTime.now(),
-        );
+      final dummyCrl = buildSyntheticCrl();
+      final crlData = CrlData(
+        rawCrl: dummyCrl,
+        issuerDn: Uint8List(0),
+        thisUpdate: DateTime.now(),
+      );
 
-        final material = ValidationMaterial(
-          certificates: [dummyCertDer],
-          crls: [crlData],
-        );
+      final material = ValidationMaterial(
+        certificates: [dummyCertDer],
+        crls: [crlData],
+      );
 
-        final upgradedDer = upgrader.upgrade(originalDer, material);
+      final upgradedDer = upgrader.upgrade(originalDer, material);
 
-        // Re-parse and verify attributes are present
-        final sd = CadesSignedData.parse(upgradedDer);
-        expect(sd.getUnsignedAttribute(Oid.certificateValues), isNotNull);
-        expect(sd.getUnsignedAttribute(Oid.revocationValues), isNotNull);
-      },
-    );
+      // Re-parse and verify attributes are present
+      final sd = CadesSignedData.parse(upgradedDer);
+      expect(sd.getUnsignedAttribute(Oid.certificateValues), isNotNull);
+      expect(sd.getUnsignedAttribute(Oid.revocationValues), isNotNull);
+    });
 
     test(
       'dedup: cert already in SignedData.certificates is NOT in cert-values',

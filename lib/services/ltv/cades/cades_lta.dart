@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import 'dart:typed_data';
+
 import 'package:pointycastle/asn1.dart';
+
 import '../asn1/der.dart';
 import '../asn1/oids.dart';
 import '../tsp/tsp_client.dart';
@@ -14,8 +16,9 @@ import 'cades_parser.dart';
 /// archive time-stamps already present in a signature. Receives every
 /// certificate found in those tokens; may return null when nothing could be
 /// obtained.
-typedef PreviousTimestampValidation =
-    Future<ValidationMaterial?> Function(List<Uint8List> previousTsaCerts);
+typedef PreviousTimestampValidation = Future<ValidationMaterial?> Function(
+  List<Uint8List> previousTsaCerts,
+);
 
 /// Upgrades a CAdES C-LT (or higher) signature to CAdES C-LTA by adding an
 /// archive-time-stamp-v3 unsigned attribute (ETSI EN 319 122-1 §5.5.3).

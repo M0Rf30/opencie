@@ -624,9 +624,9 @@ void main() {
           innerTstContentInfo.elements!.length >= 2) {
         final signedDataElem = innerTstContentInfo.elements![1];
         if (signedDataElem.tag == 0xA0) {
-          final innerSignedData =
-              derDecode(signedDataElem.valueBytes ?? Uint8List(0))
-                  as ASN1Sequence;
+          final innerSignedData = derDecode(
+            signedDataElem.valueBytes ?? Uint8List(0),
+          ) as ASN1Sequence;
 
           // Extract SignerInfos (last element)
           if (innerSignedData.elements != null &&

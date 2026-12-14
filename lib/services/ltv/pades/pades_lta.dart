@@ -125,9 +125,8 @@ class PadesLtaUpgrader {
 
     // AcroForm: reuse the existing indirect dictionary if present,
     // otherwise create one and reference it from the Catalog.
-    final acroFormRefMatch = RegExp(
-      r'/AcroForm\s+(\d+)\s+(\d+)\s+R',
-    ).firstMatch(catalogBody);
+    final acroFormRefMatch = RegExp(r'/AcroForm\s+(\d+)\s+(\d+)\s+R')
+        .firstMatch(catalogBody);
     String? newCatalogBody;
     if (acroFormRefMatch != null) {
       final acroFormRef = PdfRef(
@@ -448,9 +447,8 @@ class PadesLtaUpgrader {
   String _addFieldToAcroForm(String acroFormBody, PdfRef fieldRef) {
     var updated = acroFormBody;
 
-    final fieldsArrayMatch = RegExp(
-      r'/Fields\s*\[([^\]]*)\]',
-    ).firstMatch(updated);
+    final fieldsArrayMatch = RegExp(r'/Fields\s*\[([^\]]*)\]')
+        .firstMatch(updated);
     if (fieldsArrayMatch != null) {
       final existing = fieldsArrayMatch.group(0)!;
       final newFieldsArray =
@@ -504,9 +502,8 @@ class PadesLtaUpgrader {
   /// absent (ISO 32000-2 §12.5.2: a widget must be reachable from its
   /// page's /Annots to be discoverable/interactive).
   String _addAnnotToPage(String pageBody, PdfRef annotRef) {
-    final annotsArrayMatch = RegExp(
-      r'/Annots\s*\[([^\]]*)\]',
-    ).firstMatch(pageBody);
+    final annotsArrayMatch = RegExp(r'/Annots\s*\[([^\]]*)\]')
+        .firstMatch(pageBody);
     if (annotsArrayMatch != null) {
       final existing = annotsArrayMatch.group(0)!;
       final newAnnotsArray =
